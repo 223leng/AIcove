@@ -1,4 +1,5 @@
 import java.security.MessageDigest
+import java.util.Properties
 import groovy.json.JsonOutput
 
 plugins {
@@ -79,7 +80,7 @@ android {
     // AIcove Mod: sign with a fixed key so every Mod build installs over the previous one.
     val modSigningFile = file("mod-signing.properties")
     if (modSigningFile.exists()) {
-        val modSigning = java.util.Properties().apply { modSigningFile.inputStream().use { load(it) } }
+        val modSigning = Properties().apply { modSigningFile.inputStream().use { load(it) } }
         signingConfigs {
             create("mod") {
                 storeFile = file(modSigning.getProperty("storeFile"))
