@@ -93,6 +93,10 @@ ModelType? resolveProviderDefaultModelType({
       apiBaseUrl.toLowerCase().contains('novelai.net')) {
     return ModelType.image;
   }
+  // 用户把渠道建成「绘图」分类时，模型名推断不出类型也一律按图像生成处理。
+  if (capabilities.isNotEmpty && capabilities.every((c) => c == 'image')) {
+    return ModelType.image;
+  }
   if (const ['openai', 'claude', 'gemini'].contains(format)) return null;
   if (TtsRequestFormat.isTtsFormat(format) ||
       ((format == null || format.isEmpty) &&

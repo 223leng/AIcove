@@ -246,10 +246,11 @@ class _AddProviderSheetState extends ConsumerState<AddProviderSheet> {
 
   List<String> _pickDefaultVisibleModels(List<String> models) {
     if (_category == ProviderCategory.image && _isGeneralProtocol) {
-      return models
+      final named = models
           .where((model) => ModelType.inferFromModelId(model) == ModelType.image)
           .take(3)
           .toList();
+      return named.isNotEmpty ? named : models.take(3).toList();
     }
     if (_category != ProviderCategory.chat) {
       return models.take(3).toList();
@@ -372,6 +373,12 @@ class _AddProviderSheetState extends ConsumerState<AddProviderSheet> {
         hiddenModels: hiddenModels,
         customConfig: customConfig,
         capabilities: <String>[_category.value],
+        // 绘图分类：拉到的模型全部显式标成图像生成，不靠模型名猜。
+        modelTypeOverrides: _category == ProviderCategory.image
+            ? <String, String>{
+                for (final model in allModels) model: ModelType.image.value,
+              }
+            : null,
       );
 
       if (!mounted) return;

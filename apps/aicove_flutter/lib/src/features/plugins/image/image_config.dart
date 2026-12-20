@@ -238,7 +238,7 @@ class ImageConfig {
     this.defaultSteps = 28,
     this.defaultGuidanceScale = 5.0,
     this.defaultCount = 1,
-    this.timeoutSeconds = 30,
+    this.timeoutSeconds = 180,
     this.drawingSystemPrompt = defaultToolDescriptionPresetMarker,
     this.systemPromptPresets = defaultSystemPromptPresets,
     this.selectedSystemPromptPresetName,
@@ -377,7 +377,7 @@ class ImageConfig {
       defaultGuidanceScale:
           (json['defaultGuidanceScale'] as num?)?.toDouble() ?? 5.0,
       defaultCount: (json['defaultCount'] as num?)?.toInt() ?? 1,
-      timeoutSeconds: (json['timeoutSeconds'] as num?)?.toInt() ?? 30,
+      timeoutSeconds: (json['timeoutSeconds'] as num?)?.toInt() ?? 180,
       drawingSystemPrompt: json['drawingSystemPrompt'] as String? ??
           defaultToolDescriptionPresetMarker,
       systemPromptPresets: (json['systemPromptPresets'] as List<dynamic>?)

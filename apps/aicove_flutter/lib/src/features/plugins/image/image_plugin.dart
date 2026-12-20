@@ -118,7 +118,7 @@ class ImagePlugin extends BasePlugin {
       'timeoutSeconds': ConfigField(
         type: ConfigFieldType.integer,
         label: '超时时间 (秒)',
-        defaultValue: 30,
+        defaultValue: 180,
       ),
     },
   );
