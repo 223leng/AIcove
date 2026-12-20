@@ -76,11 +76,24 @@ android {
     // GitHub, so download size beats the small install-time cost of extracting .so files.
     packaging { jniLibs { useLegacyPackaging = true } }
 
+    // AIcove Mod: sign with a fixed key so every Mod build installs over the previous one.
+    val modSigningFile = file("mod-signing.properties")
+    if (modSigningFile.exists()) {
+        val modSigning = java.util.Properties().apply { modSigningFile.inputStream().use { load(it) } }
+        signingConfigs {
+            create("mod") {
+                storeFile = file(modSigning.getProperty("storeFile"))
+                storePassword = modSigning.getProperty("storePassword")
+                keyAlias = modSigning.getProperty("keyAlias")
+                keyPassword = modSigning.getProperty("keyPassword")
+                storeType = "pkcs12"
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (modSigningFile.exists()) signingConfigs.getByName("mod") else signingConfigs.getByName("debug")
         }
     }
 }

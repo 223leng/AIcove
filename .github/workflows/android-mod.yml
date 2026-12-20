@@ -6,6 +6,12 @@ on:
   workflow_dispatch:
   push:
     branches: [image-model-fix]
+  schedule:
+    # Every Monday 03:00 Beijing time: pull the author's latest release and rebuild.
+    - cron: "0 19 * * 0"
+
+permissions:
+  contents: write
 
 jobs:
   android:
@@ -13,29 +19,58 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: image-model-fix
+          fetch-depth: 0
+
+      - name: Merge the author's latest main
+        id: sync
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/kuobibulaien/AIcove.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "Already up to date with the author."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git merge --no-edit upstream/main || { echo "::error::Merge conflict with the author's update; needs a manual fix."; exit 1; }
+            git push origin HEAD:image-model-fix
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Nothing new this week
+        if: github.event_name == 'schedule' && steps.sync.outputs.changed == 'false'
+        run: echo "No new upstream commits; skipping build."
 
       - uses: actions/setup-java@v4
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
         with:
           distribution: temurin
           java-version: 17
 
       - uses: subosito/flutter-action@v2
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
         with:
           flutter-version: 3.44.6
           channel: stable
           cache: true
 
       - name: Use the official Gradle mirror
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
         working-directory: apps/aicove_flutter/android
         run: sed -i 's#https\\://mirrors.cloud.tencent.com/gradle/#https\\://services.gradle.org/distributions/#' gradle/wrapper/gradle-wrapper.properties
 
       - name: Build APK
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
         working-directory: apps/aicove_flutter
         run: |
           flutter pub get
           flutter build apk --release --target-platform android-arm64
 
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'schedule' || steps.sync.outputs.changed == 'true'
         with:
           name: AIcove-mod-android-arm64
+          retention-days: 30
           path: apps/aicove_flutter/build/app/outputs/flutter-apk/app-release.apk
